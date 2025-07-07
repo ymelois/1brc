@@ -43,12 +43,22 @@
             extensions = [ "rustfmt" ];
           }
         );
+
+        cargoFlamegraph = pkgs.writers.writeBashBin "cargo-flamegraph" ''
+          export CARGO_PROFILE_RELEASE_DEBUG=true
+          export CARGO_PROFILE_RELEASE_STRIP=none
+
+          ${pkgs.cargo-flamegraph}/bin/cargo-flamegraph $@
+        '';
       in
       {
         devShells.default = pkgs.mkShell {
           buildInputs = [
+            # Rust toolchain
             stableToolchain
             nightlyFmt
+
+            cargoFlamegraph
           ];
         };
       }

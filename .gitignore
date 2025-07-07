@@ -28,6 +28,11 @@ Cargo.lock
 .env
 .envrc.local
 
+# Flamegraph
+flamegraph.svg
+perf.data
+perf.data.*
+
 # One Billion Row Challenge
 expected.txt
 sample.txt
