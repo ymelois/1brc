@@ -23,6 +23,11 @@ Cargo.lock
 # Zed
 .zed/
 
+# Direnv configuration
+.direnv/
+.env
+.envrc.local
+
 # One Billion Row Challenge
 expected.txt
 sample.txt

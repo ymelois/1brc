@@ -1,7 +1,10 @@
 [workspace]
 members = ["create-sample"]
 resolver = "2"
-package = { publish = false, edition = "2021" }
+
+[workspace.package]
+publish = false
+edition = "2024"
 
 [profile.release]
 opt-level = 3
