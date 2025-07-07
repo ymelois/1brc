@@ -1,14 +1,25 @@
-use std::io::{Error, ErrorKind, Read, Seek};
+use std::io::{
+    Error,
+    ErrorKind,
+    Read,
+    Seek,
+};
 
-type Result<T> = std::result::Result<T, Error>;
+type Result<T> = core::result::Result<T, Error>;
 
 pub trait SeekByte {
-    fn seek_byte(&mut self, byte: u8) -> Result<usize>;
+    fn seek_byte(
+        &mut self,
+        byte: u8,
+    ) -> Result<usize>;
 }
 
 impl<R: Read + Seek> SeekByte for R {
-    fn seek_byte(&mut self, byte: u8) -> Result<usize> {
-        let mut byte_buf = [0u8; 1];
+    fn seek_byte(
+        &mut self,
+        byte: u8,
+    ) -> Result<usize> {
+        let mut byte_buf = [0_u8; 1];
         let mut offset = 0;
         loop {
             match self.read(&mut byte_buf) {

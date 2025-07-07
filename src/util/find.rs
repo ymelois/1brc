@@ -1,41 +1,58 @@
-use std::simd::{cmp::SimdPartialEq, u8x32};
-
-type Result<T> = std::result::Result<T, ()>;
-
 pub trait FindByte {
-    fn find_byte(&self, byte: u8) -> Result<usize>;
+    fn find_byte<const BYTE: u8>(&self) -> Option<usize>;
 }
 
+#[cfg(all(
+    target_arch = "x86_64",
+    target_feature = "sse",
+    target_feature = "sse2",
+    // not(any(target_feature = "avx", target_feature = "avx2"))
+))]
 impl FindByte for [u8] {
-    #[inline(always)]
-    fn find_byte(&self, byte: u8) -> Result<usize> {
-        let simd_width = 32; // 256-bit wide SIMD register
+    #[inline]
+    fn find_byte<const BYTE: u8>(&self) -> Option<usize> {
+        use core::arch::x86_64::{
+            __m128i,
+            _mm_cmpeq_epi8,
+            _mm_loadu_si128,
+            _mm_movemask_epi8,
+            _mm_set1_epi8,
+        };
 
-        for (i, chunk) in self.chunks_exact(simd_width).enumerate() {
-            // Load 32 bytes into a 256-bit SIMD register
-            let chunk = u8x32::from_slice(chunk);
+        const SIMD_WIDTH: usize = 16; // one 128-bit SSE register
 
-            // Compare each byte in the chunk with the needle
-            let cmp = chunk.simd_eq(u8x32::splat(byte));
+        // Prepare the broadcast register once.
+        let needle: __m128i = unsafe { _mm_set1_epi8(BYTE.cast_signed()) };
 
-            // Convert the comparison result to a bitmask vector
-            let masks = cmp.to_bitmask_vector();
+        let chunks_exact = self.chunks_exact(SIMD_WIDTH);
+        let chunks_count = chunks_exact.len();
+        let remainder = chunks_exact.remainder();
 
-            // Find the first non-zero mask which indicates a match
-            for j in 0..simd_width {
-                let mask = masks[j];
-                if mask != 0 {
-                    // Calculate the position of the match
-                    return Ok(i * simd_width + j * 8 + mask.trailing_zeros() as usize);
-                }
+        // Main SIMD loop
+        for (i, chunk) in chunks_exact.enumerate() {
+            // SAFETY: `chunk` has exactly 16 bytes.
+            let chunk: __m128i = unsafe { _mm_loadu_si128(chunk.as_ptr().cast()) };
+
+            // Compare each lane with the needle
+            let cmp: __m128i = unsafe { _mm_cmpeq_epi8(chunk, needle) };
+
+            // Compress the MSBs of every byte into one 16-bit mask
+            #[allow(
+                clippy::cast_possible_truncation,
+                reason = "mask is always 16 bytes long, so it can't overflow"
+            )]
+            let mask: u16 = unsafe { _mm_movemask_epi8(cmp).cast_unsigned() } as u16;
+
+            if mask != 0 {
+                let offset = mask.trailing_zeros() as usize;
+                return Some(i * SIMD_WIDTH + offset);
             }
         }
 
         // Handle the remaining bytes
-        self.chunks_exact(simd_width)
-            .remainder()
+        remainder
             .iter()
-            .position(|&c| c == byte)
-            .ok_or(())
+            .position(|&c| c == BYTE)
+            .map(|offset| chunks_count * SIMD_WIDTH + offset)
     }
 }

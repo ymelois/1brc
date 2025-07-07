@@ -1,7 +1,10 @@
 use std::io::Write;
 
 use create_sample::random::Random;
-use create_sample::{CITY_COUNT, CITY_DATA};
+use create_sample::{
+    CITY_COUNT,
+    CITY_DATA,
+};
 
 const STANDARD_DEVIATION: f64 = 10.0;
 const WRITE_BUFFER_LINES: u32 = 1_000_000;
@@ -43,7 +46,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             sample_buffer.clear();
         }
 
-        sample_buffer += &format!("{};{:.1}\n", city, measurement);
+        sample_buffer += &format!("{city};{measurement:.1}\n");
     }
 
     sample_file.write_all(sample_buffer.as_bytes())?;

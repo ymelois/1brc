@@ -1,8 +1,13 @@
 use std::fs::File;
-use std::io::{BufReader, Read, Seek, SeekFrom};
+use std::io::{
+    BufReader,
+    Read as _,
+    Seek as _,
+    SeekFrom,
+};
 use std::path::Path;
 
-use crate::util::SeekByte;
+use crate::util::SeekByte as _;
 
 pub struct Chunks<P> {
     path: P,
@@ -10,10 +15,16 @@ pub struct Chunks<P> {
 
 impl<P: AsRef<Path>> Chunks<P> {
     pub fn new(path: P) -> Self {
-        Self { path }
+        Self {
+            path,
+        }
     }
 
-    pub fn get_chunk(&self, index: usize, size: usize) -> Result<Vec<u8>, std::io::Error> {
+    pub fn get_chunk(
+        &self,
+        index: usize,
+        size: usize,
+    ) -> Result<Vec<u8>, std::io::Error> {
         let file = File::open(&self.path)?;
         let mut reader = BufReader::new(file);
 
