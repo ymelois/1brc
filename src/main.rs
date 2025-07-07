@@ -15,6 +15,9 @@
     // always use expect instead of unwrap
     clippy::unwrap_used,
 
+    // deny floating point arithmetic
+    clippy::float_arithmetic,
+
     clippy::allow_attributes_without_reason,
     clippy::missing_assert_message,
     clippy::rc_buffer,
@@ -36,6 +39,7 @@ extern crate alloc;
 mod chunks;
 mod hash;
 mod iter_city;
+mod num;
 mod record;
 mod util;
 

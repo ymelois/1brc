@@ -2,6 +2,8 @@ mod records;
 
 pub use records::Records;
 
+use crate::num::FixedPoint;
+
 pub struct Record {
     city: Box<[u8]>,
     min: i32,
@@ -12,10 +14,6 @@ pub struct Record {
 
 impl core::fmt::Display for Record {
     #[inline]
-    #[allow(
-        clippy::cast_precision_loss,
-        reason = "precision loss is irrelevant for this calculation"
-    )]
     fn fmt(
         &self,
         f: &mut core::fmt::Formatter<'_>,
@@ -24,9 +22,9 @@ impl core::fmt::Display for Record {
             f,
             "{};{:.1};{:.1};{:.1}",
             core::str::from_utf8(&self.city).expect("Invalid UTF-8"),
-            f64::from(self.min) / 10.0,
-            f64::from(self.sum) / 10.0 / self.count as f64,
-            f64::from(self.max) / 10.0,
+            FixedPoint::<1>(self.min as isize),
+            FixedPoint::<1>(self.sum as isize) / self.count,
+            FixedPoint::<1>(self.max as isize),
         )
     }
 }
