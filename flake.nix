@@ -53,12 +53,14 @@
       in
       {
         devShells.default = pkgs.mkShell {
-          buildInputs = [
+          buildInputs = with pkgs; [
             # Rust toolchain
             stableToolchain
             nightlyFmt
 
+            # Profiling tools
             cargoFlamegraph
+            hyperfine
           ];
         };
       }
