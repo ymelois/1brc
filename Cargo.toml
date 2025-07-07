@@ -6,13 +6,6 @@ resolver = "2"
 publish = false
 edition = "2024"
 
-[profile.release]
-opt-level = 3
-strip = "symbols"
-lto = true
-panic = "abort"
-codegen-units = 1
-
 [package]
 name = "onebrc"
 version = "0.1.0"
