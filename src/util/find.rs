@@ -59,11 +59,9 @@ impl FindByte for [u8] {
 
             #[cfg(not(any(target_feature = "avx", target_feature = "avx2")))]
             // Compress the MSBs of every byte into one 16-bit mask
-            #[allow(
-                clippy::cast_possible_truncation,
-                reason = "mask is always 16 bytes long, so it can't overflow"
-            )]
-            let mask: u16 = unsafe { _mm_movemask_epi8(cmp).cast_unsigned() } as u16;
+            // [`_mm_movemask_epi8`] returns a i32 but can be safely considered as u16
+            // since it only ever sets the lower 16 bits
+            let mask: u32 = unsafe { _mm_movemask_epi8(cmp).cast_unsigned() };
             #[cfg(all(target_feature = "avx", target_feature = "avx2"))]
             // Compress the MSBs of every byte into one 32-bit mask
             let mask: u32 = unsafe { _mm256_movemask_epi8(cmp).cast_unsigned() };
