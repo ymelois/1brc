@@ -15,5 +15,3 @@ publish.workspace = true
 [features]
 default = ["thread"]
 thread = []
-
-[dependencies]
