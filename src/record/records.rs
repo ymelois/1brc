@@ -1,7 +1,10 @@
 use alloc::vec::IntoIter;
 
 use super::Record;
-use crate::hash::Hash as _;
+use crate::hash::{
+    Hash as _,
+    SIZE,
+};
 
 pub struct Records {
     records: Vec<Option<Record>>,
@@ -10,9 +13,8 @@ pub struct Records {
 impl Records {
     #[inline]
     pub fn new() -> Self {
-        let initial_size = 1 << 16;
-        let mut records = Vec::with_capacity(initial_size);
-        records.resize_with(initial_size, || None);
+        let mut records = Vec::with_capacity(SIZE);
+        records.resize_with(SIZE, || None);
 
         Self {
             records,
@@ -46,7 +48,7 @@ impl Records {
                 if let Some(self_record) = &mut self.records[index] {
                     self_record.merge(&record);
                 } else {
-                    self.records.insert(index, Some(record));
+                    self.records[index] = Some(record);
                 }
             }
         }
